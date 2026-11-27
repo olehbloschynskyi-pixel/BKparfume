@@ -58,6 +58,7 @@ const CATEGORY_LABELS = {
 };
 
 const VALID_CATALOG_FILTERS = new Set(["all", "women", "men", "unisex"]);
+const CATEGORY_ORDER = ["women", "unisex", "men"];
 
 /* ============================================
    STATE
@@ -215,6 +216,11 @@ async function loadProducts() {
   ]);
 
   products = mergeCatalogData(baseProducts, fragranceProfiles, productContent);
+  // У загальному списку жіночі йдуть першими, далі унісекс і чоловічі
+  products.sort(
+    (a, b) =>
+      CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category),
+  );
 }
 
 /* ============================================
