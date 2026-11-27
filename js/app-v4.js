@@ -413,8 +413,8 @@ function filterProducts(filter, search = "") {
   const q = search.toLowerCase().trim();
 
   const filtered = products.filter((p) => {
-    const matchFilter = filter === "all" || p.category === filter;
-    if (!q) return matchFilter;
+    // Пошук працює по всьому каталогу, а фільтр категорій діє лише без запиту
+    if (!q) return filter === "all" || p.category === filter;
 
     const searchTerms = q.split(/\s+/).filter((term) => term.length > 0);
     const searchableText = (
@@ -427,10 +427,7 @@ function filterProducts(filter, search = "") {
       p.notes
     ).toLowerCase();
 
-    const matchSearch = searchTerms.every((term) =>
-      searchableText.includes(term),
-    );
-    return matchFilter && matchSearch;
+    return searchTerms.every((term) => searchableText.includes(term));
   });
 
   renderProducts(filtered);
