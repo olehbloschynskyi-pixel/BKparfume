@@ -2,7 +2,10 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Парфуми на розлив і наливна парфумерія в Україні | BK Parfume</title>
     <meta
       name="description"
@@ -421,10 +424,9 @@
         scroll-margin-top: calc(var(--header-h) + 5px);
       }
       .hero {
-        min-height: 100vh;
         display: flex;
         align-items: center;
-        padding: calc(var(--header-h) + 60px) 24px 60px;
+        padding: 48px 24px 56px;
         max-width: 1300px;
         margin: 0 auto;
         position: relative;
@@ -655,7 +657,7 @@
     </style>
     <link
       rel="preload"
-      href="css/style.min.css?v=20260916-1"
+      href="css/style.min.css?v=20261128-8"
       as="style"
       onload="
         this.onload = null;
@@ -663,7 +665,7 @@
       "
     />
     <noscript>
-      <link rel="stylesheet" href="css/style.min.css?v=20260916-1" />
+      <link rel="stylesheet" href="css/style.min.css?v=20261128-8" />
     </noscript>
     <script type="application/ld+json">
       {
@@ -957,6 +959,39 @@
     </header>
 
     <main id="main-content">
+      <!-- PRICE BAR (compact, one row) -->
+      <section class="price-bar-wrapper" aria-labelledby="price-bar-title">
+        <h2 id="price-bar-title" class="visually-hidden">
+          Ціни на парфумерію
+        </h2>
+        <div class="price-bar">
+          <div class="price-pill" data-qty="1-2">
+            <span class="price-pill__qty">1–2 шт</span>
+            <span class="price-pill__val">160 ₴</span>
+          </div>
+          <div class="price-pill" data-qty="3-4">
+            <span class="price-pill__qty">3–4 шт</span>
+            <span class="price-pill__val">150 ₴</span>
+          </div>
+          <div class="price-pill" data-qty="5-9">
+            <span class="price-pill__qty">5–9 шт</span>
+            <span class="price-pill__val">140 ₴</span>
+          </div>
+          <div class="price-pill" data-qty="10-29">
+            <span class="price-pill__qty">10–29 шт</span>
+            <span class="price-pill__val">135 ₴</span>
+          </div>
+          <div class="price-pill" data-qty="30-49">
+            <span class="price-pill__qty">30–49 шт</span>
+            <span class="price-pill__val">130 ₴</span>
+          </div>
+          <div class="price-pill price-pill--best" data-qty="50+">
+            <span class="price-pill__qty">від 50 шт</span>
+            <span class="price-pill__val">120 ₴</span>
+          </div>
+        </div>
+      </section>
+
       <!-- HERO -->
       <section class="hero">
         <video
@@ -989,41 +1024,298 @@
         </div>
       </section>
 
-      <!-- PRICING BANNER -->
-      <section class="pricing-banner">
-        <div class="pricing-banner__inner">
-          <h2 class="pricing-banner__title">Ціни на парфумерію</h2>
-          <div class="pricing-grid">
-            <div class="pricing-card" data-qty="1-2">
-              <div class="pricing-card__qty">1–2 шт</div>
-              <div class="pricing-card__price">160 <span>грн/шт</span></div>
-            </div>
-            <div class="pricing-card" data-qty="3-4">
-              <div class="pricing-card__qty">3–4 шт</div>
-              <div class="pricing-card__price">150 <span>грн/шт</span></div>
-              <div class="pricing-card__save">Економія 10 грн</div>
-            </div>
-            <div class="pricing-card" data-qty="5-9">
-              <div class="pricing-card__qty">5–9 шт</div>
-              <div class="pricing-card__price">140 <span>грн/шт</span></div>
-              <div class="pricing-card__save">Економія 20 грн</div>
-            </div>
-            <div class="pricing-card" data-qty="10-29">
-              <div class="pricing-card__qty">10–29 шт</div>
-              <div class="pricing-card__price">135 <span>грн/шт</span></div>
-              <div class="pricing-card__save">Економія 25 грн</div>
-            </div>
-            <div class="pricing-card" data-qty="30-49">
-              <div class="pricing-card__qty">30–49 шт</div>
-              <div class="pricing-card__price">130 <span>грн/шт</span></div>
-              <div class="pricing-card__save">Економія 30 грн</div>
-            </div>
-            <div class="pricing-card pricing-card--highlight" data-qty="50+">
-              <div class="pricing-card__qty">від 50 шт</div>
-              <div class="pricing-card__price">120 <span>грн/шт</span></div>
-              <div class="pricing-card__save">Найвигідніше!</div>
+      <!-- CATALOG -->
+      <section class="catalog" id="catalog">
+        <div class="catalog__inner">
+          <div class="catalog__header">
+            <h2 class="catalog__title">Наша колекція</h2>
+            <div class="catalog__filters" id="filterButtons">
+              <button class="filter-btn" data-filter="all" aria-pressed="false">
+                Всі
+              </button>
+              <button
+                class="filter-btn active"
+                data-filter="women"
+                aria-pressed="true"
+              >
+                Жіночі
+              </button>
+              <button
+                class="filter-btn"
+                data-filter="unisex"
+                aria-pressed="false"
+              >
+                Унісекс
+              </button>
+              <button class="filter-btn" data-filter="men" aria-pressed="false">
+                Чоловічі
+              </button>
             </div>
           </div>
+          <div class="products-grid" id="productsGrid">
+            <!-- Products rendered by JS -->
+          </div>
+          <p class="no-results" id="noResults">Нічого не знайдено 😔</p>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="about">
+        <div class="about__inner">
+          <div class="about__text">
+            <h2 class="about__title">
+              Чому
+              <span class="logo"
+                ><span class="logo__bk">BK</span
+                ><span class="logo__store">PARFUME</span></span
+              >?
+            </h2>
+            <p>
+              Ми пропонуємо наливну парфумерію від оригінальних флаконів відомих
+              брендів. Без підробок та розведень.
+            </p>
+            <ul class="about__list">
+              <li>✦ 100% оригінальна продукція</li>
+              <li>✦ Флакони від 110 мл</li>
+              <li>✦ Доставка по всій Україні</li>
+              <li>✦ Вигідні ціни при оптовій купівлі</li>
+            </ul>
+            <p>
+              Шукаєте окремий розділ? Перейдіть на
+              <a href="zhinochi-parfumy.html">жіночі парфуми</a>,
+              <a href="cholovichi-parfumy.html">чоловічі парфуми</a>,
+              <a href="uniseks-parfumy.html">унісекс аромати</a> або сторінку
+              <a href="optova-parfumeriya.html">оптових замовлень</a>.
+            </p>
+          </div>
+          <div class="about__stats">
+            <div class="stat">
+              <span class="stat__num" data-target="500">0</span
+              ><span class="stat__label">Ароматів у колекції</span>
+            </div>
+            <div class="stat">
+              <span class="stat__num" data-target="2000">0</span
+              ><span class="stat__label">Задоволених клієнтів</span>
+            </div>
+            <div class="stat">
+              <span class="stat__num" data-target="5">0</span
+              ><span class="stat__label">Років на ринку</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="contact" id="contact">
+        <div class="contact__inner">
+          <div class="contact__info">
+            <h2 class="contact__title">Зв'язатись з нами</h2>
+            <p class="contact__desc">
+              Є питання або хочете зробити оптове замовлення? Напишіть нам!
+            </p>
+            <div class="contact__details">
+              <a href="tel:0683313339" class="contact__link">
+                <svg
+                  viewBox="0 -1.5 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.63 19.79 19.79 0 01.12 1a2 2 0 012-2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.41a16 16 0 006.48 6.48l1.48-1.36a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"
+                  ></path>
+                </svg>
+                068-331-33-39
+              </a>
+              <a href="mailto:bkparfume@ukr.net" class="contact__link">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  ></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                bkparfume@ukr.net
+              </a>
+            </div>
+          </div>
+          <form class="contact-form" id="contactForm" novalidate="">
+            <div class="form-group">
+              <input
+                type="text"
+                id="formName"
+                name="name"
+                placeholder=" "
+                autocomplete="name"
+              />
+              <label for="formName">Ваше ім'я *</label>
+              <span class="form-error" id="nameError"></span>
+            </div>
+            <div class="form-group">
+              <input
+                type="tel"
+                id="formPhone"
+                name="phone"
+                placeholder=" "
+                autocomplete="tel"
+              />
+              <label for="formPhone">Телефон *</label>
+              <span class="form-error" id="phoneError"></span>
+            </div>
+            <div class="form-group">
+              <textarea
+                id="formMessage"
+                name="message"
+                placeholder=" "
+                rows="4"
+              ></textarea>
+              <label for="formMessage">Повідомлення</label>
+            </div>
+            <button
+              type="submit"
+              class="btn btn--primary form-submit"
+              id="formSubmit"
+            >
+              <span class="btn-text">Надіслати</span>
+              <span class="btn-loader"></span>
+            </button>
+            <p class="form-success" id="formSuccess">
+              ✓ Повідомлення надіслано! Ми зв'яжемось з вами найближчим часом.
+            </p>
+          </form>
+        </div>
+      </section>
+
+      <section class="pricing-banner" aria-labelledby="trust-title">
+        <div class="pricing-banner__inner">
+          <h2 class="pricing-banner__title" id="trust-title">
+            Замовлення, доставка та довіра
+          </h2>
+          <div class="pricing-grid">
+            <a class="pricing-card" href="dostavka-i-oplata.html">
+              <div class="pricing-card__qty">Нова пошта по Україні</div>
+              <div class="pricing-card__price">
+                <span>Відправляємо замовлення по всій Україні</span>
+              </div>
+            </a>
+            <a class="pricing-card" href="contacts.html">
+              <div class="pricing-card__qty">Швидкий зв'язок</div>
+              <div class="pricing-card__price">
+                <span>Телефон, email та форма для консультацій</span>
+              </div>
+            </a>
+            <a class="pricing-card" href="about.html">
+              <div class="pricing-card__qty">Про BK Parfume</div>
+              <div class="pricing-card__price">
+                <span>Про асортимент, досвід і підхід до сервісу</span>
+              </div>
+            </a>
+            <a
+              class="pricing-card pricing-card--highlight"
+              href="articles.html"
+            >
+              <div class="pricing-card__qty">Статті та поради</div>
+              <div class="pricing-card__price">
+                <span>Підбір ароматів, тренди та рекомендації</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="articles-section">
+        <div class="articles-section__inner">
+          <article class="article-featured">
+            <div class="article-featured__content">
+              <h2 class="article-featured__title">Що кажуть про BK Parfume</h2>
+              <p class="article-featured__excerpt">
+                Відгуки допомагають зрозуміти не тільки якість аромату, а й те,
+                наскільки зручно проходить замовлення, доставка та повторна
+                покупка. Нижче зібрані типові сценарії, за які нас найчастіше
+                дякують клієнти.
+              </p>
+              <p class="article-featured__excerpt">
+                <strong>Ірина, Київ:</strong><br />Замовляла жіночі парфуми на
+                розлив для себе і на подарунок. Допомогли швидко обрати між Si
+                та Bright Crystal, а відправка приїхала без затримки.
+              </p>
+              <p class="article-featured__excerpt">
+                <strong>Олександр, Львів:</strong><br />Брав одразу кілька
+                чоловічих ароматів на кожен день. Зручно, що можна змішати
+                позиції в одному замовленні й отримати вигіднішу ціну за
+                кількість.
+              </p>
+              <p class="article-featured__excerpt">
+                <strong>Марина, Дніпро:</strong><br />Сподобалося, що є окремі
+                сторінки популярних ароматів і статті з порадами. Це сильно
+                спрощує вибір, коли не хочеться довго порівнювати ноти вручну.
+              </p>
+              <p class="article-featured__excerpt">
+                <strong>Анна, Івано-Франківськ:</strong><br />Робила змішане
+                замовлення жіночих та унісекс ароматів. Отримала консультацію,
+                які композиції краще взяти на теплий сезон і що залишити на
+                подарунок.
+              </p>
+            </div>
+          </article>
+          <article class="article-featured">
+            <div class="article-featured__content">
+              <h2 class="article-featured__title">Куди перейти за запитом</h2>
+              <p class="article-featured__excerpt">
+                Якщо ви прийшли з пошуку не просто подивитися каталог, а швидко
+                знайти потрібний тип аромату, переходьте на окремі комерційні
+                сторінки. Вони допомагають швидше відкрити релевантний розділ і
+                краще орієнтують у жіночих, чоловічих, унісекс та оптових
+                запитах.
+              </p>
+              <ul class="article-featured__excerpt">
+                <li>
+                  <a href="zhinochi-parfumy.html">Жіночі парфуми купити</a>
+                </li>
+                <li>
+                  <a href="cholovichi-parfumy.html">Чоловічі парфуми купити</a>
+                </li>
+                <li>
+                  <a href="uniseks-parfumy.html">Унісекс парфуми купити</a>
+                </li>
+                <li>
+                  <a href="optova-parfumeriya.html"
+                    >Оптова наливна парфумерія</a
+                  >
+                </li>
+                <li>
+                  <a href="products/giorgio-armani-si.html"
+                    >Сторінка аромату Si</a
+                  >
+                </li>
+                <li>
+                  <a href="products/carolina-herrera-good-girl.html"
+                    >Сторінка аромату Good Girl</a
+                  >
+                </li>
+                <li>
+                  <a href="products/yves-saint-laurent-black-opium.html"
+                    >Сторінка аромату Black Opium</a
+                  >
+                </li>
+                <li>
+                  <a href="dostavka-i-oplata.html">Умови доставки й оплати</a>
+                </li>
+                <li><a href="contacts.html">Контакти для консультації</a></li>
+              </ul>
+              <p class="article-featured__excerpt">
+                Така перелінковка підсилює комерційні сторінки сайту, а для
+                користувача спрощує перехід від загального запиту до конкретної
+                категорії або товару.
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -1247,299 +1539,6 @@
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- CATALOG -->
-      <section class="catalog" id="catalog">
-        <div class="catalog__inner">
-          <div class="catalog__header">
-            <h2 class="catalog__title">Наша колекція</h2>
-            <div class="catalog__filters" id="filterButtons">
-              <button class="filter-btn" data-filter="all" aria-pressed="false">
-                Всі
-              </button>
-              <button
-                class="filter-btn active"
-                data-filter="women"
-                aria-pressed="true"
-              >
-                Жіночі
-              </button>
-              <button
-                class="filter-btn"
-                data-filter="unisex"
-                aria-pressed="false"
-              >
-                Унісекс
-              </button>
-              <button class="filter-btn" data-filter="men" aria-pressed="false">
-                Чоловічі
-              </button>
-            </div>
-          </div>
-          <div class="products-grid" id="productsGrid">
-            <!-- Products rendered by JS -->
-          </div>
-          <p class="no-results" id="noResults">Нічого не знайдено 😔</p>
-        </div>
-      </section>
-
-      <!-- ABOUT -->
-      <section class="about">
-        <div class="about__inner">
-          <div class="about__text">
-            <h2 class="about__title">
-              Чому
-              <span class="logo"
-                ><span class="logo__bk">BK</span
-                ><span class="logo__store">PARFUME</span></span
-              >?
-            </h2>
-            <p>
-              Ми пропонуємо наливну парфумерію від оригінальних флаконів відомих
-              брендів. Без підробок та розведень.
-            </p>
-            <ul class="about__list">
-              <li>✦ 100% оригінальна продукція</li>
-              <li>✦ Флакони від 110 мл</li>
-              <li>✦ Доставка по всій Україні</li>
-              <li>✦ Вигідні ціни при оптовій купівлі</li>
-            </ul>
-            <p>
-              Шукаєте окремий розділ? Перейдіть на
-              <a href="zhinochi-parfumy.html">жіночі парфуми</a>,
-              <a href="cholovichi-parfumy.html">чоловічі парфуми</a>,
-              <a href="uniseks-parfumy.html">унісекс аромати</a> або сторінку
-              <a href="optova-parfumeriya.html">оптових замовлень</a>.
-            </p>
-          </div>
-          <div class="about__stats">
-            <div class="stat">
-              <span class="stat__num" data-target="500">0</span
-              ><span class="stat__label">Ароматів у колекції</span>
-            </div>
-            <div class="stat">
-              <span class="stat__num" data-target="2000">0</span
-              ><span class="stat__label">Задоволених клієнтів</span>
-            </div>
-            <div class="stat">
-              <span class="stat__num" data-target="5">0</span
-              ><span class="stat__label">Років на ринку</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONTACT -->
-      <section class="contact" id="contact">
-        <div class="contact__inner">
-          <div class="contact__info">
-            <h2 class="contact__title">Зв'язатись з нами</h2>
-            <p class="contact__desc">
-              Є питання або хочете зробити оптове замовлення? Напишіть нам!
-            </p>
-            <div class="contact__details">
-              <a href="tel:0683313339" class="contact__link">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                >
-                  <path
-                    d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.63 19.79 19.79 0 01.12 1a2 2 0 012-2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.41a16 16 0 006.48 6.48l1.48-1.36a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"
-                  ></path>
-                </svg>
-                068-331-33-39
-              </a>
-              <a href="mailto:bkparfume@ukr.net" class="contact__link">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                >
-                  <path
-                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
-                  ></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-                bkparfume@ukr.net
-              </a>
-            </div>
-          </div>
-          <form class="contact-form" id="contactForm" novalidate="">
-            <div class="form-group">
-              <input
-                type="text"
-                id="formName"
-                name="name"
-                placeholder=" "
-                autocomplete="name"
-              />
-              <label for="formName">Ваше ім'я *</label>
-              <span class="form-error" id="nameError"></span>
-            </div>
-            <div class="form-group">
-              <input
-                type="tel"
-                id="formPhone"
-                name="phone"
-                placeholder=" "
-                autocomplete="tel"
-              />
-              <label for="formPhone">Телефон *</label>
-              <span class="form-error" id="phoneError"></span>
-            </div>
-            <div class="form-group">
-              <textarea
-                id="formMessage"
-                name="message"
-                placeholder=" "
-                rows="4"
-              ></textarea>
-              <label for="formMessage">Повідомлення</label>
-            </div>
-            <button
-              type="submit"
-              class="btn btn--primary form-submit"
-              id="formSubmit"
-            >
-              <span class="btn-text">Надіслати</span>
-              <span class="btn-loader"></span>
-            </button>
-            <p class="form-success" id="formSuccess">
-              ✓ Повідомлення надіслано! Ми зв'яжемось з вами найближчим часом.
-            </p>
-          </form>
-        </div>
-      </section>
-
-      <section class="pricing-banner" aria-labelledby="trust-title">
-        <div class="pricing-banner__inner">
-          <h2 class="pricing-banner__title" id="trust-title">
-            Замовлення, доставка та довіра
-          </h2>
-          <div class="pricing-grid">
-            <a class="pricing-card" href="dostavka-i-oplata.html">
-              <div class="pricing-card__qty">Нова пошта по Україні</div>
-              <div class="pricing-card__price">
-                <span>Відправляємо замовлення по всій Україні</span>
-              </div>
-            </a>
-            <a class="pricing-card" href="contacts.html">
-              <div class="pricing-card__qty">Швидкий зв'язок</div>
-              <div class="pricing-card__price">
-                <span>Телефон, email та форма для консультацій</span>
-              </div>
-            </a>
-            <a class="pricing-card" href="about.html">
-              <div class="pricing-card__qty">Про BK Parfume</div>
-              <div class="pricing-card__price">
-                <span>Про асортимент, досвід і підхід до сервісу</span>
-              </div>
-            </a>
-            <a
-              class="pricing-card pricing-card--highlight"
-              href="articles.html"
-            >
-              <div class="pricing-card__qty">Статті та поради</div>
-              <div class="pricing-card__price">
-                <span>Підбір ароматів, тренди та рекомендації</span>
-              </div>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="articles-section">
-        <div class="articles-section__inner">
-          <article class="article-featured">
-            <div class="article-featured__content">
-              <h2 class="article-featured__title">Що кажуть про BK Parfume</h2>
-              <p class="article-featured__excerpt">
-                Відгуки допомагають зрозуміти не тільки якість аромату, а й те,
-                наскільки зручно проходить замовлення, доставка та повторна
-                покупка. Нижче зібрані типові сценарії, за які нас найчастіше
-                дякують клієнти.
-              </p>
-              <p class="article-featured__excerpt">
-                <strong>Ірина, Київ:</strong><br />Замовляла жіночі парфуми на
-                розлив для себе і на подарунок. Допомогли швидко обрати між Si
-                та Bright Crystal, а відправка приїхала без затримки.
-              </p>
-              <p class="article-featured__excerpt">
-                <strong>Олександр, Львів:</strong><br />Брав одразу кілька
-                чоловічих ароматів на кожен день. Зручно, що можна змішати
-                позиції в одному замовленні й отримати вигіднішу ціну за
-                кількість.
-              </p>
-              <p class="article-featured__excerpt">
-                <strong>Марина, Дніпро:</strong><br />Сподобалося, що є окремі
-                сторінки популярних ароматів і статті з порадами. Це сильно
-                спрощує вибір, коли не хочеться довго порівнювати ноти вручну.
-              </p>
-              <p class="article-featured__excerpt">
-                <strong>Анна, Івано-Франківськ:</strong><br />Робила змішане
-                замовлення жіночих та унісекс ароматів. Отримала консультацію,
-                які композиції краще взяти на теплий сезон і що залишити на
-                подарунок.
-              </p>
-            </div>
-          </article>
-          <article class="article-featured">
-            <div class="article-featured__content">
-              <h2 class="article-featured__title">Куди перейти за запитом</h2>
-              <p class="article-featured__excerpt">
-                Якщо ви прийшли з пошуку не просто подивитися каталог, а швидко
-                знайти потрібний тип аромату, переходьте на окремі комерційні
-                сторінки. Вони допомагають швидше відкрити релевантний розділ і
-                краще орієнтують у жіночих, чоловічих, унісекс та оптових
-                запитах.
-              </p>
-              <ul class="article-featured__excerpt">
-                <li>
-                  <a href="zhinochi-parfumy.html">Жіночі парфуми купити</a>
-                </li>
-                <li>
-                  <a href="cholovichi-parfumy.html">Чоловічі парфуми купити</a>
-                </li>
-                <li>
-                  <a href="uniseks-parfumy.html">Унісекс парфуми купити</a>
-                </li>
-                <li>
-                  <a href="optova-parfumeriya.html"
-                    >Оптова наливна парфумерія</a
-                  >
-                </li>
-                <li>
-                  <a href="products/giorgio-armani-si.html"
-                    >Сторінка аромату Si</a
-                  >
-                </li>
-                <li>
-                  <a href="products/carolina-herrera-good-girl.html"
-                    >Сторінка аромату Good Girl</a
-                  >
-                </li>
-                <li>
-                  <a href="products/yves-saint-laurent-black-opium.html"
-                    >Сторінка аромату Black Opium</a
-                  >
-                </li>
-                <li>
-                  <a href="dostavka-i-oplata.html">Умови доставки й оплати</a>
-                </li>
-                <li><a href="contacts.html">Контакти для консультації</a></li>
-              </ul>
-              <p class="article-featured__excerpt">
-                Така перелінковка підсилює комерційні сторінки сайту, а для
-                користувача спрощує перехід від загального запиту до конкретної
-                категорії або товару.
-              </p>
-            </div>
-          </article>
         </div>
       </section>
     </main>
@@ -1785,6 +1784,69 @@
         <polyline points="18 15 12 9 6 15"></polyline>
       </svg>
     </button>
+
+    <!-- MOBILE QUICK ACTIONS BAR -->
+    <nav class="mobile-bar" aria-label="Швидкі контакти">
+      <a
+        href="tel:0683313339"
+        class="mobile-bar__item"
+        aria-label="Зателефонувати 068-331-33-39"
+      >
+        <svg
+          class="mobile-bar__icon mobile-bar__icon--phone"
+          viewBox="0 -1.5 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.63 19.79 19.79 0 01.12 1a2 2 0 012-2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.41a16 16 0 006.48 6.48l1.48-1.36a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"
+          ></path>
+        </svg>
+        <span>Дзвінок</span>
+      </a>
+      <a
+        href="viber://chat?number=%2B380683313339"
+        class="mobile-bar__item"
+        aria-label="Написати у Viber"
+      >
+        <svg
+          class="mobile-bar__icon mobile-bar__icon--viber"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path
+            d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"
+          ></path>
+        </svg>
+        <span>Viber</span>
+      </a>
+      <a
+        href="https://t.me/bkparfume"
+        class="mobile-bar__item"
+        aria-label="Написати у Telegram"
+        target="_blank"
+        rel="noopener"
+      >
+        <svg
+          class="mobile-bar__icon mobile-bar__icon--telegram"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path
+            d="M21.5 3.5l-19 7.3c-.9.35-.9 1.65.04 1.95l4.59 1.47 1.78 5.73c.27.86 1.4 1.08 1.98.38l2.56-3.1 4.76 3.54c.78.58 1.9.15 2.1-.81L22.97 4.6c.21-1-.8-1.75-1.47-1.1z"
+          ></path>
+          <path d="M7.13 14.2l10.9-9.47"></path>
+        </svg>
+        <span>Telegram</span>
+      </a>
+    </nav>
 
     <script>
       const heroVideo = document.querySelector(".hero__video");
