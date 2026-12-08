@@ -25,9 +25,10 @@ const ORDER_EMAIL_ENDPOINT = `https://formsubmit.co/ajax/${STORE_EMAIL}`;
 const WEB3FORMS_ACCESS_KEY = "02ec3a75-b235-4a72-a2f7-f6bab8a36978";
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 // Резервний канал — Telegram-бот (обходить спам-фільтри пошти).
-// Поки порожньо — канал вимкнений, нічого не зміниться без значень.
-const TELEGRAM_BOT_TOKEN = "";
-const TELEGRAM_CHAT_ID = "";
+// Токен бота публічний у клієнтському коді за задумом власника; у разі
+// зловживання — перевипустити токен через @BotFather -> /revoke.
+const TELEGRAM_BOT_TOKEN = "9095722902:AAHVU63U4xSF4p_znTkrjvIV5fFdRTFtYhE";
+const TELEGRAM_CHAT_ID = "7805722836";
 const IP_LOOKUP_TIMEOUT_MS = 2000;
 const PRODUCTS_DATA_URL = "/data/products.json";
 const FRAGRANCE_PROFILES_URL = "/data/fragrance-profiles.json";
