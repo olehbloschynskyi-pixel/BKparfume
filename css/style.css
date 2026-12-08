@@ -1531,6 +1531,19 @@ ul { list-style: none; }
   cursor: not-allowed;
 }
 
+.cart-checkout__send-error {
+  margin: 12px 0 0;
+  color: var(--error);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.cart-checkout__send-error a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ── BACK TO TOP ── */
 .back-to-top {
   position: fixed;

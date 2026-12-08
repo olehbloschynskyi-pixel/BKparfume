@@ -139,6 +139,9 @@ const DOM = {
   checkoutCity: $("checkoutCity"),
   checkoutCityError: $("checkoutCityError"),
   checkoutNpBranch: $("checkoutNpBranch"),
+  checkoutSendError: $("checkoutSendError"),
+  checkoutTelegramFallback: $("checkoutTelegramFallback"),
+  checkoutEmailFallback: $("checkoutEmailFallback"),
   checkoutAmount: $("checkoutAmount"),
   checkoutPayBtn: $("checkoutPayBtn"),
   checkoutNameError: $("checkoutNameError"),
@@ -875,6 +878,7 @@ function resetCartCheckout() {
   DOM.cartCheckoutForm.reset();
   DOM.checkoutPayBtn.disabled = true;
   DOM.checkoutPayBtn.textContent = "Підтвердити замовлення";
+  DOM.checkoutSendError.hidden = true;
   currentCheckoutOrderId = null;
 
   [
@@ -968,6 +972,34 @@ function getCartItemsSummary() {
     .join("\n");
 }
 
+function getManualOrderMessage() {
+  const { totalQty, unitPrice, total } = getCartPricing();
+  const orderId = currentCheckoutOrderId || generateCheckoutOrderId();
+
+  return (
+    `Замовлення ${orderId}\n` +
+    `Ім'я: ${DOM.checkoutName.value.trim()}\n` +
+    `Телефон: ${DOM.checkoutPhone.value.trim()}\n` +
+    `Місто: ${DOM.checkoutCity.value.trim()}\n` +
+    `Відділення Нової пошти: ${DOM.checkoutNpBranch.value.trim()}\n\n` +
+    `Позиції:\n${getCartItemsSummary()}\n\n` +
+    `Разом: ${totalQty} шт × ${unitPrice} грн = ${total} грн`
+  );
+}
+
+function updateCheckoutFallbackLinks() {
+  const orderId = currentCheckoutOrderId || generateCheckoutOrderId();
+  currentCheckoutOrderId = orderId;
+  const message = getManualOrderMessage();
+
+  DOM.checkoutTelegramFallback.href =
+    `https://t.me/share/url?url=${encodeURIComponent("https://bkparfume.site/")}` +
+    `&text=${encodeURIComponent(message)}`;
+  DOM.checkoutEmailFallback.href =
+    `mailto:${STORE_EMAIL}?subject=${encodeURIComponent(`Замовлення ${orderId}`)}` +
+    `&body=${encodeURIComponent(message)}`;
+}
+
 async function notifyOrderByEmail() {
   const { totalQty, unitPrice, total } = getCartPricing();
   const orderId = currentCheckoutOrderId || generateCheckoutOrderId();
@@ -1021,15 +1053,24 @@ async function sendOrderEmail(payload) {
 }
 
 async function postOrderEmail(endpoint, payload) {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(payload),
-    keepalive: true,
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  let response;
+
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+      keepalive: true,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`);
@@ -1198,6 +1239,10 @@ function renderCart() {
   const { totalQty, unitPrice, total } = getCartPricing();
   const hint = getPriceHint(totalQty);
 
+  if (!DOM.checkoutSendError.hidden) {
+    updateCheckoutFallbackLinks();
+  }
+
   // Badge
   DOM.cartBadge.textContent = totalQty;
   DOM.cartBadge.classList.toggle("visible", totalQty > 0);
@@ -1343,6 +1388,7 @@ DOM.checkoutPayBtn.addEventListener("click", async (e) => {
     return;
   }
 
+  DOM.checkoutSendError.hidden = true;
   DOM.checkoutPayBtn.disabled = true;
   DOM.checkoutPayBtn.textContent = "Відправляємо…";
 
@@ -1351,7 +1397,9 @@ DOM.checkoutPayBtn.addEventListener("click", async (e) => {
   } catch (error) {
     console.error("Не вдалося надіслати замовлення:", error);
     DOM.checkoutPayBtn.disabled = false;
-    DOM.checkoutPayBtn.textContent = "Не вдалося надіслати, спробуйте ще раз";
+    DOM.checkoutPayBtn.textContent = "Спробувати ще раз";
+    updateCheckoutFallbackLinks();
+    DOM.checkoutSendError.hidden = false;
     return;
   }
 
@@ -1373,6 +1421,9 @@ DOM.checkoutPayBtn.addEventListener("click", async (e) => {
   input.addEventListener("input", () => {
     if (input.closest(".form-group")?.classList.contains("error")) {
       validateCartCheckoutForm(true);
+    }
+    if (!DOM.checkoutSendError.hidden) {
+      updateCheckoutFallbackLinks();
     }
     updateCartCheckoutPaymentButton();
   });

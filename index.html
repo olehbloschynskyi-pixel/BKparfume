@@ -657,7 +657,7 @@
     </style>
     <link
       rel="preload"
-      href="css/style.min.css?v=20261128-8"
+      href="css/style.min.css?v=20261208-1"
       as="style"
       onload="
         this.onload = null;
@@ -665,7 +665,7 @@
       "
     />
     <noscript>
-      <link rel="stylesheet" href="css/style.min.css?v=20261128-8" />
+      <link rel="stylesheet" href="css/style.min.css?v=20261208-1" />
     </noscript>
     <script type="application/ld+json">
       {
@@ -1763,6 +1763,13 @@
             >
               Підтвердити замовлення
             </button>
+            <p class="cart-checkout__send-error" id="checkoutSendError" role="alert" hidden>
+              Не вдалося автоматично надіслати замовлення. Кошик збережено.
+              Надішліть його вручну:
+              <a id="checkoutTelegramFallback" href="#" target="_blank" rel="noopener noreferrer">Telegram</a>
+              або
+              <a id="checkoutEmailFallback">email</a>.
+            </p>
           </form>
         </div>
       </div>
@@ -1947,6 +1954,6 @@
       });
     </script>
 
-    <script defer src="js/app-v4.min.js?v=20261127-2"></script>
+    <script defer src="js/app-v4.min.js?v=20261208-1"></script>
   </body>
 </html>
