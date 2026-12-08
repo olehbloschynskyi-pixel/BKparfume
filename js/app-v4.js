@@ -24,6 +24,10 @@ const ORDER_EMAIL_ENDPOINT = `https://formsubmit.co/ajax/${STORE_EMAIL}`;
 // Публічний ключ Web3Forms (не секрет, безпечно зберігати в клієнтському коді).
 const WEB3FORMS_ACCESS_KEY = "02ec3a75-b235-4a72-a2f7-f6bab8a36978";
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+// Резервний канал — Telegram-бот (обходить спам-фільтри пошти).
+// Поки порожньо — канал вимкнений, нічого не зміниться без значень.
+const TELEGRAM_BOT_TOKEN = "";
+const TELEGRAM_CHAT_ID = "";
 const IP_LOOKUP_TIMEOUT_MS = 2000;
 const PRODUCTS_DATA_URL = "/data/products.json";
 const FRAGRANCE_PROFILES_URL = "/data/fragrance-profiles.json";
@@ -1054,6 +1058,22 @@ async function notifyOrderByEmail() {
 }
 
 async function sendOrderEmail(payload) {
+  const results = await Promise.allSettled([
+    sendOrderViaEmail(payload),
+    sendOrderViaTelegram(payload),
+  ]);
+
+  const emailOk = results[0].status === "fulfilled";
+  const telegramOk = results[1].status === "fulfilled";
+
+  if (!emailOk && !telegramOk) {
+    console.error("Email провайдер:", results[0].reason);
+    console.error("Telegram провайдер:", results[1].reason);
+    throw new Error("Жоден канал сповіщення не спрацював");
+  }
+}
+
+async function sendOrderViaEmail(payload) {
   if (WEB3FORMS_ACCESS_KEY) {
     try {
       await postOrderEmail(WEB3FORMS_ENDPOINT, {
@@ -1067,6 +1087,33 @@ async function sendOrderEmail(payload) {
   }
 
   await postOrderEmail(ORDER_EMAIL_ENDPOINT, payload);
+}
+
+async function sendOrderViaTelegram(payload) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    throw new Error("Telegram канал не налаштований");
+  }
+
+  const text = `${payload._subject || "Нове замовлення"}\n\n${payload.message || ""}`;
+  const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  let response;
+
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text }),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
 }
 
 async function postOrderEmail(endpoint, payload) {
