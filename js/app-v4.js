@@ -29,6 +29,13 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 // зловживання — перевипустити токен через @BotFather -> /revoke.
 const TELEGRAM_BOT_TOKEN = "9095722902:AAHVU63U4xSF4p_znTkrjvIV5fFdRTFtYhE";
 const TELEGRAM_CHAT_ID = "7805722836";
+// Третій канал пошти — EmailJS через власний SMTP ukr.net (надійніша
+// доставка в ту саму скриньку, бо лист іде від вашого ж акаунту).
+// Публічний ключ EmailJS безпечний для клієнтського коду за задумом сервісу.
+// Поки порожньо — канал вимкнений, нічого не зміниться без значень.
+const EMAILJS_PUBLIC_KEY = "";
+const EMAILJS_SERVICE_ID = "";
+const EMAILJS_TEMPLATE_ID = "";
 const IP_LOOKUP_TIMEOUT_MS = 2000;
 const PRODUCTS_DATA_URL = "/data/products.json";
 const FRAGRANCE_PROFILES_URL = "/data/fragrance-profiles.json";
@@ -1064,14 +1071,15 @@ async function sendOrderEmail(payload) {
   const results = await Promise.allSettled([
     sendOrderViaEmail(payload),
     sendOrderViaTelegram(payload),
+    sendOrderViaEmailJs(payload),
   ]);
 
-  const emailOk = results[0].status === "fulfilled";
-  const telegramOk = results[1].status === "fulfilled";
+  const anyOk = results.some((r) => r.status === "fulfilled");
 
-  if (!emailOk && !telegramOk) {
-    console.error("Email провайдер:", results[0].reason);
-    console.error("Telegram провайдер:", results[1].reason);
+  if (!anyOk) {
+    console.error("Web3Forms/FormSubmit:", results[0].reason);
+    console.error("Telegram:", results[1].reason);
+    console.error("EmailJS:", results[2].reason);
     throw new Error("Жоден канал сповіщення не спрацював");
   }
 }
@@ -1108,6 +1116,44 @@ async function sendOrderViaTelegram(payload) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text }),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+}
+
+async function sendOrderViaEmailJs(payload) {
+  if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
+    throw new Error("EmailJS канал не налаштований");
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  let response;
+
+  try {
+    response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: EMAILJS_SERVICE_ID,
+        template_id: EMAILJS_TEMPLATE_ID,
+        user_id: EMAILJS_PUBLIC_KEY,
+        template_params: {
+          to_email: STORE_EMAIL,
+          subject: payload._subject || "Нове замовлення",
+          name: payload.name || "",
+          phone: payload.phone || "",
+          city: payload.city || "",
+          np_branch: payload.np_branch || "",
+          message: payload.message || "",
+        },
+      }),
       signal: controller.signal,
     });
   } finally {
