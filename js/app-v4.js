@@ -20,13 +20,21 @@ const PRICING = [
 
 const BASE_UNIT_PRICE = 160;
 const STORE_EMAIL = "bkparfume@ukr.net";
-const ORDER_EMAIL_ENDPOINT =
-  "https://bkparfume-order.bkparfume.workers.dev/";
+const ORDER_EMAIL_ENDPOINT = `https://formsubmit.co/ajax/${STORE_EMAIL}`;
+const IP_LOOKUP_TIMEOUT_MS = 2000;
 const PRODUCTS_DATA_URL = "/data/products.json";
 const FRAGRANCE_PROFILES_URL = "/data/fragrance-profiles.json";
 const PRODUCT_CONTENT_URL = "/data/product-content.json";
 const INITIAL_RENDER_COUNT = 8;
 const RENDER_CHUNK_SIZE = 12;
+const IP_LOOKUP_SOURCES = [
+  "https://api.ipify.org?format=json",
+  "https://ipapi.co/json/",
+  "https://ifconfig.co/json",
+];
+
+let cachedClientIp = null;
+let clientIpPromise = null;
 
 function getPriceByQty(qty) {
   return PRICING.find((t) => qty >= t.min && qty <= t.max)?.price ?? 160;
@@ -993,16 +1001,48 @@ function updateCheckoutFallbackLinks() {
 }
 
 async function notifyOrderByEmail() {
+  const { totalQty, unitPrice, total } = getCartPricing();
   const orderId = currentCheckoutOrderId || generateCheckoutOrderId();
   currentCheckoutOrderId = orderId;
+  const browserClientIp = await getClientIpAddress();
+  const city = DOM.checkoutCity.value.trim();
+
+  const pageUrl = window.location.href;
+  const referrer = document.referrer || "Прямий вхід";
+  const userAgent = navigator.userAgent || "Невідомо";
+  const language = navigator.language || "Невідомо";
+  const platform = navigator.platform || "Невідомо";
+  const timezone =
+    Intl.DateTimeFormat().resolvedOptions().timeZone || "Невідомо";
 
   const payload = {
     _subject: `Нове замовлення ${orderId}`,
     name: DOM.checkoutName.value.trim(),
     phone: DOM.checkoutPhone.value.trim(),
-    city: DOM.checkoutCity.value.trim(),
+    city,
     np_branch: DOM.checkoutNpBranch.value.trim(),
-    message: getManualOrderMessage(),
+    client_ip: browserClientIp,
+    browser_client_ip: browserClientIp,
+    user_agent: userAgent,
+    device_language: language,
+    device_platform: platform,
+    page_url: pageUrl,
+    referrer,
+    timezone,
+    message:
+      `Номер замовлення: ${orderId}\n` +
+      `Клієнт: ${DOM.checkoutName.value.trim()}\n` +
+      `Телефон: ${DOM.checkoutPhone.value.trim()}\n` +
+      `Місто: ${city}\n` +
+      `Відділення НП: ${DOM.checkoutNpBranch.value.trim()}\n` +
+      `IP клієнта (browser): ${browserClientIp}\n` +
+      `Мова: ${language}\n` +
+      `Платформа: ${platform}\n` +
+      `Часовий пояс: ${timezone}\n` +
+      `Referrer: ${referrer}\n` +
+      `Сторінка: ${pageUrl}\n\n` +
+      `Позиції:\n${getCartItemsSummary()}\n\n` +
+      `Разом: ${totalQty} шт × ${unitPrice} грн = ${total} грн`,
   };
 
   await sendOrderEmail(payload);
@@ -1032,13 +1072,73 @@ async function postOrderEmail(endpoint, payload) {
     clearTimeout(timeoutId);
   }
 
-  const result = await response.json();
-
-  if (!response.ok || result.success !== true) {
-    throw new Error(result.error || `HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
   }
 
-  return result;
+  return response;
+}
+
+async function getClientIpAddress() {
+  if (cachedClientIp) {
+    return cachedClientIp;
+  }
+
+  if (clientIpPromise) {
+    return clientIpPromise;
+  }
+
+  clientIpPromise = (async () => {
+    for (const endpoint of IP_LOOKUP_SOURCES) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(
+          () => controller.abort(),
+          IP_LOOKUP_TIMEOUT_MS,
+        );
+
+        const response = await fetch(endpoint, {
+          method: "GET",
+          signal: controller.signal,
+          cache: "no-store",
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          continue;
+        }
+
+        const data = await response.json();
+        const ip =
+          data?.ip || data?.ipAddress || data?.query || data?.address || null;
+
+        if (ip) {
+          cachedClientIp = ip;
+          return cachedClientIp;
+        }
+      } catch (error) {
+        // Try next provider.
+      }
+    }
+
+    cachedClientIp = "Не вдалося визначити";
+    return cachedClientIp;
+  })();
+
+  try {
+    return await clientIpPromise;
+  } finally {
+    clientIpPromise = null;
+  }
+}
+
+function warmupClientIpAddress() {
+  if (cachedClientIp || clientIpPromise) {
+    return;
+  }
+
+  void getClientIpAddress();
 }
 
 function updateCartCheckoutPaymentButton(showErrors = false) {
@@ -1738,4 +1838,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (window.location.hash === "#catalog") {
     syncCatalogScrollPosition("auto");
   }
+
+  runWhenIdle(() => warmupClientIpAddress());
 });
