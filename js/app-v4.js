@@ -1026,6 +1026,8 @@ async function notifyOrderByEmail() {
 
   const payload = {
     _subject: `Нове замовлення ${orderId}`,
+    from_name: "BK Parfume — Замовлення з сайту",
+    email: STORE_EMAIL,
     name: DOM.checkoutName.value.trim(),
     phone: DOM.checkoutPhone.value.trim(),
     city,
