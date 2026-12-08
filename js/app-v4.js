@@ -22,8 +22,7 @@ const BASE_UNIT_PRICE = 160;
 const STORE_EMAIL = "bkparfume@ukr.net";
 const ORDER_EMAIL_ENDPOINT = `https://formsubmit.co/ajax/${STORE_EMAIL}`;
 // Публічний ключ Web3Forms (не секрет, безпечно зберігати в клієнтському коді).
-// Поки порожній — другий провайдер вимикається, і лист шлеться лише через FormSubmit.
-const WEB3FORMS_ACCESS_KEY = "";
+const WEB3FORMS_ACCESS_KEY = "02ec3a75-b235-4a72-a2f7-f6bab8a36978";
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 const IP_LOOKUP_TIMEOUT_MS = 2000;
 const PRODUCTS_DATA_URL = "/data/products.json";
@@ -1053,22 +1052,19 @@ async function notifyOrderByEmail() {
 }
 
 async function sendOrderEmail(payload) {
-  try {
-    await postOrderEmail(ORDER_EMAIL_ENDPOINT, payload);
-    return;
-  } catch (error) {
-    console.error("FormSubmit не відповів:", error);
-  }
-
   if (WEB3FORMS_ACCESS_KEY) {
-    await postOrderEmail(WEB3FORMS_ENDPOINT, {
-      ...payload,
-      access_key: WEB3FORMS_ACCESS_KEY,
-    });
-    return;
+    try {
+      await postOrderEmail(WEB3FORMS_ENDPOINT, {
+        ...payload,
+        access_key: WEB3FORMS_ACCESS_KEY,
+      });
+      return;
+    } catch (error) {
+      console.error("Web3Forms не відповів:", error);
+    }
   }
 
-  throw new Error("Жоден провайдер не прийняв запит");
+  await postOrderEmail(ORDER_EMAIL_ENDPOINT, payload);
 }
 
 async function postOrderEmail(endpoint, payload) {
