@@ -881,7 +881,7 @@ function resetCartCheckout() {
   DOM.cartCheckoutForm.reset();
   DOM.checkoutPayBtn.disabled = true;
   DOM.checkoutPayBtn.textContent = "Підтвердити замовлення";
-  DOM.checkoutSendError.hidden = true;
+  if (DOM.checkoutSendError) DOM.checkoutSendError.hidden = true;
   currentCheckoutOrderId = null;
 
   [
@@ -991,6 +991,8 @@ function getManualOrderMessage() {
 }
 
 function updateCheckoutFallbackLinks() {
+  if (!DOM.checkoutTelegramFallback || !DOM.checkoutEmailFallback) return;
+
   const orderId = currentCheckoutOrderId || generateCheckoutOrderId();
   currentCheckoutOrderId = orderId;
   const message = getManualOrderMessage();
@@ -1254,7 +1256,7 @@ function renderCart() {
   const { totalQty, unitPrice, total } = getCartPricing();
   const hint = getPriceHint(totalQty);
 
-  if (!DOM.checkoutSendError.hidden) {
+  if (!DOM.checkoutSendError?.hidden) {
     updateCheckoutFallbackLinks();
   }
 
@@ -1403,7 +1405,7 @@ DOM.checkoutPayBtn.addEventListener("click", async (e) => {
     return;
   }
 
-  DOM.checkoutSendError.hidden = true;
+  if (DOM.checkoutSendError) DOM.checkoutSendError.hidden = true;
   DOM.checkoutPayBtn.disabled = true;
   DOM.checkoutPayBtn.textContent = "Відправляємо…";
 
@@ -1414,7 +1416,7 @@ DOM.checkoutPayBtn.addEventListener("click", async (e) => {
     DOM.checkoutPayBtn.disabled = false;
     DOM.checkoutPayBtn.textContent = "Спробувати ще раз";
     updateCheckoutFallbackLinks();
-    DOM.checkoutSendError.hidden = false;
+    if (DOM.checkoutSendError) DOM.checkoutSendError.hidden = false;
     return;
   }
 
@@ -1437,7 +1439,7 @@ DOM.checkoutPayBtn.addEventListener("click", async (e) => {
     if (input.closest(".form-group")?.classList.contains("error")) {
       validateCartCheckoutForm(true);
     }
-    if (!DOM.checkoutSendError.hidden) {
+    if (!DOM.checkoutSendError?.hidden) {
       updateCheckoutFallbackLinks();
     }
     updateCartCheckoutPaymentButton();
